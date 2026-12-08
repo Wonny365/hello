@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
 import { BottomNav } from "@/components/BottomNav";
+import { HashLoginCatcher } from "@/components/HashLoginCatcher";
 import { getSession } from "@/lib/auth";
 import { loadClub } from "@/lib/data";
 import { supabaseEnv } from "@/lib/supabase/server";
@@ -20,6 +22,7 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  await connection(); // 모든 화면을 요청마다 렌더링한다 (환경 변수 없이 빌드해도 정적 페이지로 굳지 않게)
   if (!supabaseEnv()) {
     return (
       <html lang="ko">
@@ -61,6 +64,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </header>
         <main className="mx-auto max-w-3xl px-4 pb-28 pt-4">{children}</main>
         <BottomNav isAdmin={isAdmin} pendingCount={pendingCount} />
+        <HashLoginCatcher />
       </body>
     </html>
   );

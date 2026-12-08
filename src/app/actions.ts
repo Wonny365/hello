@@ -6,6 +6,8 @@ import { redirect } from "next/navigation";
 import type { ActionResult } from "@/components/ActionForm";
 import { audit, getSession, VIEWER_COOKIE, viewerCodeHash } from "@/lib/auth";
 import { displayName, loadClub } from "@/lib/data";
+import { createClient as createSupabaseClient } from "@supabase/supabase-js";
+import { supabaseEnv } from "@/lib/supabase/server";
 import { addMonths, formatMonth, monthIndex, todayKST, validateDormancy } from "@/lib/rules";
 
 // 모든 쓰기 액션은 먼저 관리자인지 확인한다. DB의 RLS가 한 번 더 막는다(PRD §3 권한 원칙).
@@ -282,7 +284,13 @@ export async function sendLoginCode(_: ActionResult, fd: FormData): Promise<Acti
   if (isAdmin !== true) return { error: "관리자로 등록된 이메일이 아닙니다." };
   const h = await headers();
   const origin = `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}`;
-  const { error } = await sb.auth.signInWithOtp({
+  // 메일 링크를 어느 브라우저에서 열어도 로그인되도록 implicit 방식으로 보낸다.
+  // (PKCE 방식은 메일을 요청한 브라우저에서만 링크가 동작해서, 휴대폰 메일 앱에서 열면 실패한다)
+  const env = supabaseEnv()!;
+  const mailer = createSupabaseClient(env.url, env.key, {
+    auth: { flowType: "implicit", persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+  const { error } = await mailer.auth.signInWithOtp({
     email,
     options: { shouldCreateUser: true, emailRedirectTo: `${origin}/auth/callback` },
   });
@@ -296,6 +304,19 @@ export async function verifyLoginCode(_: ActionResult, fd: FormData): Promise<Ac
   const token = str(fd, "token").replace(/\s/g, "");
   const { error } = await sb.auth.verifyOtp({ email, token, type: "email" });
   if (error) return { error: "코드가 맞지 않거나 만료되었습니다." };
+  done("/calendar");
+}
+
+/** 메일 링크로 돌아왔을 때: 주소의 # 뒤에 담긴 토큰으로 로그인 세션(쿠키)을 만든다 */
+export async function completeLinkLogin(accessToken: string, refreshToken: string): Promise<ActionResult> {
+  const { sb } = await getSession();
+  const { data, error } = await sb.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
+  if (error || !data.session) return { error: "로그인 링크가 만료되었거나 이미 사용되었습니다. 다시 메일을 받아 주세요." };
+  const { data: isAdmin } = await sb.rpc("is_admin");
+  if (isAdmin !== true) {
+    await sb.auth.signOut();
+    return { error: "관리자로 등록된 이메일이 아닙니다." };
+  }
   done("/calendar");
 }
 

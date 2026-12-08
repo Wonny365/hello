@@ -20,12 +20,9 @@
    insert into admins (email) values ('내이메일@example.com');
    ```
    이후 관리자 추가·해제는 앱의 **설정** 탭에서 할 수 있습니다.
-4. **Authentication → Emails → Magic Link** 템플릿 본문에 로그인 코드를 넣어 줍니다. 휴대폰에서 메일 링크가 다른 브라우저로 열려도 코드로 로그인할 수 있게 하기 위해서입니다.
-   ```html
-   <h2>초보초보 출석부 로그인</h2>
-   <p>로그인 코드: <strong>{{ .Token }}</strong></p>
-   <p><a href="{{ .ConfirmationURL }}">또는 여기를 눌러 로그인</a></p>
-   ```
+4. 로그인 메일 양식은 **기본값 그대로** 둡니다. (무료 기본 메일 발송에서는 양식을 바꿀 수 없어요)
+   관리자는 메일 속 **Sign in** 링크를 눌러 로그인하며, 휴대폰 메일 앱 등 **어느 브라우저에서 열어도** 로그인됩니다.
+   나중에 Custom SMTP를 설정해 양식에 `{{ .Token }}`을 넣으면 6자리 코드 로그인도 쓸 수 있어요.
 5. **Project Settings → API Keys**(또는 상단 **Connect** 버튼)에서 다음 두 값을 복사해 둡니다.
    - Project URL → `SUPABASE_URL`
    - Publishable key(`sb_publishable_...`, 예전 프로젝트는 anon key) → `SUPABASE_PUBLISHABLE_KEY`
