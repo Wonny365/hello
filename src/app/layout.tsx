@@ -8,9 +8,9 @@ import { signOut } from "./actions";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "보드게임 동호회 출석부",
+  title: "초보초보 출석부",
   description: "정모 출석과 주의 현황을 관리하는 앱",
-  appleWebApp: { capable: true, title: "출석부" },
+  appleWebApp: { capable: true, title: "초보초보" },
 };
 
 export const viewport: Viewport = {
@@ -44,7 +44,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/95 backdrop-blur">
           <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
             <Link href="/calendar" className="font-bold text-indigo-700">
-              🎲 보드게임 동호회 출석부
+              🎲 초보초보 출석부
             </Link>
             {isAdmin ? (
               <form action={signOut} className="flex items-center gap-2 text-xs text-slate-500">

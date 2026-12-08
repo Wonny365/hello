@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "보드게임 동호회 출석부",
-    short_name: "출석부",
+    name: "초보초보 출석부",
+    short_name: "초보초보",
     start_url: "/calendar",
     display: "standalone",
     background_color: "#f8fafc",
