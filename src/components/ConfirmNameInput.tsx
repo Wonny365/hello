@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { useFormStatus } from "react-dom";
+import { useActionPending } from "./ActionForm";
 
 /** 회원 이름을 정확히 입력해야 삭제 버튼이 활성화된다 */
 export function ConfirmNameInput({ name, inputClass, buttonClass }: { name: string; inputClass: string; buttonClass: string }) {
   const [value, setValue] = useState("");
-  const { pending } = useFormStatus();
+  const pending = useActionPending();
   return (
     <>
       <label className="block space-y-1">

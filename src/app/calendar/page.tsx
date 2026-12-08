@@ -92,9 +92,11 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                     <Link
                       key={m.id}
                       href={`/meetings/${m.id}`}
+                      title={m.title}
                       className="relative z-[1] block truncate rounded bg-indigo-600 px-1 py-0.5 text-[10px] font-medium leading-tight text-white hover:bg-indigo-700"
                     >
-                      {m.title} · {countByMeeting.get(m.id) ?? 0}명
+                      <span className="hidden sm:inline">{m.title} · </span>
+                      {countByMeeting.get(m.id) ?? 0}명
                     </Link>
                   ))}
                 </div>
