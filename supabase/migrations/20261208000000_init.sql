@@ -191,3 +191,12 @@ revoke all on function public.is_admin_email(text) from public;
 grant execute on function public.is_admin_email(text) to anon, authenticated;
 grant execute on function public.viewer_access_ok(text) to anon, authenticated;
 grant execute on function public.is_admin() to anon, authenticated;
+
+-- ---------- Data API 접근 권한 ----------
+-- 프로젝트 생성 때 "Grant API access to new tables automatically"를 끄면 테이블이 API에 노출되지 않으므로 직접 허용한다.
+-- 실제로 누가 무엇을 할 수 있는지는 위의 RLS 정책이 결정한다.
+grant usage on schema public to anon, authenticated;
+grant select on public.members, public.meetings, public.attendance, public.dormancies,
+  public.warning_cancellations, public.expulsion_decisions to anon;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant usage on all sequences in schema public to authenticated;
