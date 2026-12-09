@@ -128,18 +128,28 @@ export async function deleteMeeting(id: string): Promise<ActionResult> {
   done(m ? `/calendar?month=${m.date.slice(0, 7)}` : "/calendar");
 }
 
-/** 출석 토글 (참석한 경우에만 행이 있다) */
-export async function setAttendance(meetingId: string, memberId: string, attended: boolean): Promise<ActionResult> {
+/** 출석 저장: 관리자가 '확인'을 누르면 바뀐 사람만 한 번에 반영한다 (참석한 경우에만 행이 있다) */
+export async function saveAttendance(meetingId: string, add: string[], remove: string[]): Promise<ActionResult> {
   const s = await admin();
   if (!s) return NOT_ADMIN;
-  const { error } = attended
-    ? await s.sb
-        .from("attendance")
-        .upsert({ meeting_id: meetingId, member_id: memberId, created_by: s.email }, { ignoreDuplicates: true })
-    : await s.sb.from("attendance").delete().eq("meeting_id", meetingId).eq("member_id", memberId);
-  if (error) return { error: error.message };
+  if (add.length === 0 && remove.length === 0) return { ok: "바뀐 내용이 없습니다." };
+  if (add.length) {
+    const { error } = await s.sb
+      .from("attendance")
+      .upsert(
+        add.map((member_id) => ({ meeting_id: meetingId, member_id, created_by: s.email })),
+        { ignoreDuplicates: true },
+      );
+    if (error) return { error: `저장하지 못했습니다: ${error.message}` };
+  }
+  if (remove.length) {
+    const { error } = await s.sb.from("attendance").delete().eq("meeting_id", meetingId).in("member_id", remove);
+    if (error) return { error: `저장하지 못했습니다: ${error.message}` };
+  }
+  const { data: m } = await s.sb.from("meetings").select("date,title").eq("id", meetingId).single();
+  await audit(s.sb, s.email, "attendance.save", `출석 저장: ${m?.date ?? ""} ${m?.title ?? ""} (참석 +${add.length}, 취소 -${remove.length})`);
   revalidatePath("/", "layout");
-  return { ok: "saved" };
+  return { ok: `저장했습니다. (참석 ${add.length}명 추가, ${remove.length}명 취소)` };
 }
 
 // ---------- 휴면 ----------
