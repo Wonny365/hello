@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { reportMessage, sendMessage, type MessageRow } from "@/app/actions/talk";
-import { sendBlockReason, type ExchangeSettings } from "@/lib/rules";
+import { hhmm, sendBlockReason, type ExchangeSettings } from "@/lib/rules";
 import { browserClient } from "@/lib/supabase/browser";
 import type { RealtimePostgresChangesPayload } from "@supabase/supabase-js";
 
@@ -20,12 +20,13 @@ interface Props {
   initialMessages: MessageRow[];
   initialReads: { student_id: string; last_read_at: string }[];
   settings: ExchangeSettings | null;
+  title?: string;
 }
 
 const timeFmt = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", hour: "numeric", minute: "2-digit" });
 const dayFmt = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", year: "numeric", month: "long", day: "numeric", weekday: "long" });
 
-export function ChatRoom({ supabase, roomId, meId, people, initialMessages, initialReads, settings }: Props) {
+export function ChatRoom({ supabase, roomId, meId, people, initialMessages, initialReads, settings, title }: Props) {
   const sb = useMemo(() => browserClient(supabase.url, supabase.key), [supabase.url, supabase.key]);
   const [messages, setMessages] = useState<MessageRow[]>(initialMessages);
   const [reads, setReads] = useState<Record<string, string>>(() =>
@@ -165,50 +166,87 @@ export function ChatRoom({ supabase, roomId, meId, people, initialMessages, init
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div ref={listRef} className="min-h-0 flex-1 space-y-1 overflow-y-auto bg-[#b2c7da] px-6 py-4">
-        {messages.length === 0 && (
-          <p className="mt-10 text-center text-sm text-slate-700">
-            {readonly ? "아직 주고받은 톡이 없어요." : "아직 톡이 없어요. 내 인물이 되어 첫 소개 톡을 보내 볼까요?"}
-          </p>
-        )}
+      {title && (
+        <div className="flex shrink-0 items-center gap-3 border-b border-line bg-white px-6 py-3">
+          <h1 className="font-display text-2xl">{title}</h1>
+          {blocked ? (
+            <span className="rounded-full bg-paper-deep px-3 py-1 text-sm font-semibold text-ink-soft">지금은 읽기만 할 수 있어요</span>
+          ) : (
+            <span className="flex items-center gap-1.5 rounded-full bg-mint-tint px-3 py-1 text-sm font-semibold text-mint">
+              <span className="h-2 w-2 rounded-full bg-mint" aria-hidden />
+              지금 톡할 수 있어요{settings ? ` · ${hhmm(settings.send_end)}까지` : ""}
+            </span>
+          )}
+          {!live && <span className="ml-auto text-xs text-ink-faint">연결을 다시 잇는 중이에요. 새 톡은 잠시 뒤에 보여요.</span>}
+        </div>
+      )}
+
+      <div ref={listRef} className="notebook min-h-0 flex-1 space-y-1.5 overflow-y-auto px-8 py-5" aria-live="polite">
+        {messages.length === 0 &&
+          (readonly ? (
+            <p className="mt-16 text-center text-ink-soft">아직 주고받은 톡이 없어요.</p>
+          ) : (
+            <div className="mx-auto mt-10 max-w-md rounded-3xl border border-line bg-white p-7">
+              <h2 className="font-display text-2xl">첫 톡은 이렇게 시작해 봐요</h2>
+              <ol className="mt-4 space-y-3">
+                {[
+                  ["인사하기", "인물의 말투로 반갑게 인사해요."],
+                  ["내 인물 소개하기", "어떤 처지에 있는지 한두 문장으로 알려 줘요."],
+                  ["궁금한 것 하나 묻기", "짝의 인물에 대해 알고 싶은 걸 물어봐요."],
+                ].map(([t, d], i) => (
+                  <li key={t} className="flex gap-3">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-marker font-display">{i + 1}</span>
+                    <span><b>{t}</b><span className="block text-sm text-ink-soft">{d}</span></span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ))}
         {messages.map((m, i) => {
           const prev = messages[i - 1];
           const day = dayFmt.format(new Date(m.created_at));
           const newDay = !prev || dayFmt.format(new Date(prev.created_at)) !== day;
           const mine = m.sender_id === meId;
           const who = byId.get(m.sender_id);
-          const showName = !mine && (newDay || prev?.sender_id !== m.sender_id);
+          const firstOfRun = newDay || prev?.sender_id !== m.sender_id;
           const left = readonly ? m.sender_id === people[0]?.id : !mine;
+          const showName = left && firstOfRun;
           const unread = mine && (!partnerRead || Date.parse(partnerRead) < Date.parse(m.created_at));
           return (
-            <div key={m.id}>
+            <div key={m.id} className={firstOfRun && !newDay ? "pt-2" : ""}>
               {newDay && (
-                <div className="my-3 text-center">
-                  <span className="rounded-full bg-black/15 px-3 py-1 text-xs text-white">{day}</span>
+                <div className="my-4 flex justify-center">
+                  <span className="rounded-full bg-white/80 px-3.5 py-1 text-xs font-semibold text-ink-soft">{day}</span>
                 </div>
               )}
-              <div className={`flex ${left ? "justify-start" : "justify-end"}`}>
-                <div className={`flex max-w-[70%] flex-col ${left ? "items-start" : "items-end"}`}>
-                  {(showName || readonly) && !mine && (
-                    <span className="mb-0.5 ml-1 text-xs text-slate-700">
+              <div className={`bubble-in flex ${left ? "justify-start" : "justify-end"}`}>
+                <div className={`flex max-w-[68%] flex-col ${left ? "items-start" : "items-end"}`}>
+                  {showName && (
+                    <span className="mb-1 ml-1 font-display text-base text-ink">
                       {who?.name ?? "알 수 없음"}
-                      {who?.sub && <span className="text-slate-500"> · {who.sub}</span>}
+                      {who?.sub && <span className="ml-1.5 font-sans text-xs text-ink-soft">{who.sub}</span>}
                     </span>
                   )}
-                  <div className={`group flex items-end gap-1 ${left ? "" : "flex-row-reverse"}`}>
+                  {readonly && !left && firstOfRun && (
+                    <span className="mb-1 mr-1 font-display text-base text-ink">
+                      {who?.name}
+                      {who?.sub && <span className="ml-1.5 font-sans text-xs text-ink-soft">{who.sub}</span>}
+                    </span>
+                  )}
+                  <div className={`flex items-end gap-1.5 ${left ? "" : "flex-row-reverse"}`}>
                     <p
-                      className={`whitespace-pre-wrap break-words rounded-2xl px-3 py-2 text-[15px] leading-relaxed shadow-sm ${
-                        left ? "rounded-tl-sm bg-white" : "rounded-tr-sm bg-[#fee500]"
+                      className={`whitespace-pre-wrap break-words px-4 py-2.5 text-[16px] leading-relaxed ${
+                        left ? "rounded-2xl rounded-tl-md bg-white" : "rounded-2xl rounded-tr-md bg-marker"
                       }`}
                     >
                       {m.body}
                     </p>
-                    <span className={`flex shrink-0 flex-col text-[11px] leading-tight text-slate-600 ${left ? "items-start" : "items-end"}`}>
-                      {unread && <span className="font-bold text-amber-500">1</span>}
+                    <span className={`flex shrink-0 flex-col gap-0.5 text-[11px] leading-tight text-ink-soft ${left ? "items-start" : "items-end"}`}>
+                      {unread && <span className="font-bold text-pencil" title="짝이 아직 읽지 않았어요">1</span>}
                       {!readonly && !mine && (
                         <button
                           onClick={() => report(m)}
-                          className="text-slate-400 hover:text-red-600 hover:underline"
+                          className="rounded px-1 text-ink-faint hover:bg-alert-tint hover:text-alert"
                           title="이 톡을 선생님께 알리기"
                           aria-label="이 톡을 선생님께 알리기"
                         >
@@ -226,37 +264,44 @@ export function ChatRoom({ supabase, roomId, meId, people, initialMessages, init
       </div>
 
       {!readonly && (
-        <div className="border-t border-slate-200 bg-white p-3">
+        <div className="shrink-0 border-t border-line bg-white px-6 py-4">
           {blocked ? (
-            <p className="rounded-lg bg-slate-100 px-3 py-3 text-center text-sm text-slate-600">🔒 {blocked} 지금은 읽기만 할 수 있어요.</p>
+            <p className="rounded-2xl bg-paper px-4 py-4 text-center text-ink-soft">
+              🔒 {blocked}
+            </p>
           ) : (
             <>
               {error && (
-                <p role="alert" className="mb-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+                <p role="alert" className="mb-3 rounded-2xl bg-marker-tint px-4 py-2.5 text-sm leading-relaxed text-ink">
                   💭 {error}
                 </p>
               )}
-              <div className="flex items-end gap-2">
+              <div className="flex items-end gap-3">
+                <label className="sr-only" htmlFor="talk-input">톡 쓰기</label>
                 <textarea
+                  id="talk-input"
                   ref={inputRef}
                   value={text}
                   onChange={(e) => setText(e.target.value)}
                   onKeyDown={onKeyDown}
                   rows={2}
                   maxLength={500}
-                  placeholder="내 인물의 말투로 톡을 써 보세요. (Enter 보내기 · Shift+Enter 줄바꿈)"
-                  className="min-h-[3.5rem] flex-1 resize-none rounded-xl border border-slate-300 px-3 py-2 text-[15px] focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                  placeholder={`${people.find((p) => p.id === meId)?.name ?? "내 인물"}의 말투로 써 보세요`}
+                  className="min-h-[3.75rem] flex-1 resize-none rounded-2xl border border-line bg-paper px-4 py-3 text-[16px] placeholder:text-ink-faint focus:border-pencil focus:bg-white focus:outline-none focus:ring-4 focus:ring-pencil/15"
                   autoFocus
                 />
                 <button
                   onClick={send}
                   disabled={sending || !text.trim()}
-                  className="h-14 shrink-0 rounded-xl bg-[#fee500] px-5 font-bold text-slate-900 hover:brightness-95 disabled:opacity-40"
+                  className="h-[3.75rem] shrink-0 rounded-2xl bg-marker px-7 text-lg font-bold text-ink hover:brightness-95 disabled:opacity-40"
                 >
-                  {sending ? "…" : "보내기"}
+                  {sending ? "보내는 중" : "보내기"}
                 </button>
               </div>
-              <p className="mt-1 text-right text-xs text-slate-400">{text.length}/500</p>
+              <p className="mt-1.5 flex justify-between text-xs text-ink-faint">
+                <span>Enter 보내기 · Shift+Enter 줄바꿈</span>
+                <span>{text.length}/500</span>
+              </p>
             </>
           )}
         </div>

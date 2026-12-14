@@ -37,11 +37,11 @@ export function ActionForm({
     >
       <PendingContext.Provider value={pending}>{children}</PendingContext.Provider>
       {state?.error && (
-        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p role="alert" className="rounded-xl bg-alert-tint px-3 py-2 text-sm text-alert">
           {state.error}
         </p>
       )}
-      {state?.ok && <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700">{state.ok}</p>}
+      {state?.ok && <p role="status" className="rounded-xl bg-mint-tint px-3 py-2 text-sm text-mint">{state.ok}</p>}
     </form>
   );
 }

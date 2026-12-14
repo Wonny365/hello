@@ -1,61 +1,80 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 
+const base =
+  "inline-flex shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50";
+
 export const btn = {
-  primary:
-    "inline-flex shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50",
-  secondary:
-    "inline-flex shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50",
-  danger:
-    "inline-flex shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50",
-  ghost: "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-2 py-1 text-sm text-slate-600 hover:bg-slate-100",
+  primary: `${base} bg-pencil px-4 py-2.5 text-sm text-white hover:bg-pencil-dark`,
+  secondary: `${base} border border-line bg-white px-4 py-2.5 text-sm text-ink hover:border-pencil/40 hover:bg-pencil-tint`,
+  danger: `${base} bg-alert px-4 py-2.5 text-sm text-white hover:brightness-95`,
+  ghost: "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2 py-1 text-sm text-ink-soft hover:bg-pencil-tint hover:text-ink",
+  marker: `${base} bg-marker px-5 py-3 text-base text-ink hover:brightness-95`,
 };
 
 export const input =
-  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200";
+  "w-full rounded-xl border border-line bg-white px-3 py-2.5 text-[15px] text-ink placeholder:text-ink-faint focus:border-pencil focus:outline-none focus:ring-4 focus:ring-pencil/15";
 
-export function PageTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
+export function PageTitle({ children, action, hint }: { children: ReactNode; action?: ReactNode; hint?: ReactNode }) {
   return (
-    <div className="mb-4 flex items-center justify-between gap-2">
-      <h1 className="text-xl font-bold text-slate-900">{children}</h1>
+    <div className="mb-6 flex items-end justify-between gap-4">
+      <div>
+        <h1 className="font-display text-3xl text-ink">{children}</h1>
+        {hint && <p className="mt-1 text-sm text-ink-soft">{hint}</p>}
+      </div>
       {action}
     </div>
   );
 }
 
+/** 구획: 테두리 대신 흰 바탕 한 장. 그림자는 쓰지 않는다. */
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <section className={`rounded-xl border border-slate-200 bg-white p-4 shadow-sm ${className}`}>{children}</section>;
+  return <section className={`rounded-2xl border border-line bg-white p-5 ${className}`}>{children}</section>;
+}
+
+export function SectionTitle({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
+  return (
+    <div className="mb-3 flex items-baseline gap-2">
+      <h2 className="text-base font-bold text-ink">{children}</h2>
+      {aside && <span className="text-sm text-ink-soft">{aside}</span>}
+    </div>
+  );
 }
 
 const badgeTone = {
-  red: "bg-red-100 text-red-700 ring-red-200",
-  amber: "bg-amber-100 text-amber-800 ring-amber-200",
-  slate: "bg-slate-100 text-slate-600 ring-slate-200",
-  green: "bg-emerald-100 text-emerald-700 ring-emerald-200",
-  indigo: "bg-indigo-100 text-indigo-700 ring-indigo-200",
+  red: "bg-alert-tint text-alert",
+  amber: "bg-marker-tint text-[#8a6a00]",
+  slate: "bg-paper-deep text-ink-soft",
+  green: "bg-mint-tint text-mint",
+  indigo: "bg-pencil-tint text-pencil",
 };
 export function Badge({ tone = "slate", children }: { tone?: keyof typeof badgeTone; children: ReactNode }) {
   return (
-    <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${badgeTone[tone]}`}>
+    <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${badgeTone[tone]}`}>
       {children}
     </span>
   );
 }
 
-export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+export function Field({ label, hint, children }: { label: ReactNode; hint?: string; children: ReactNode }) {
   return (
-    <label className="block space-y-1">
-      <span className="text-sm font-medium text-slate-700">{label}</span>
+    <label className="block space-y-1.5">
+      <span className="text-sm font-semibold text-ink">{label}</span>
       {children}
-      {hint && <span className="block text-xs text-slate-500">{hint}</span>}
+      {hint && <span className="block text-xs leading-relaxed text-ink-soft">{hint}</span>}
     </label>
   );
 }
 
-export function Empty({ children }: { children: ReactNode }) {
-  return <p className="py-6 text-center text-sm text-slate-500">{children}</p>;
+export function Empty({ children, action }: { children: ReactNode; action?: ReactNode }) {
+  return (
+    <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-line px-6 py-10 text-center text-sm text-ink-soft">
+      <p>{children}</p>
+      {action}
+    </div>
+  );
 }
 
 export function BackLink(props: ComponentProps<typeof Link>) {
-  return <Link {...props} className="mb-3 inline-block text-sm text-slate-500 hover:text-slate-800" />;
+  return <Link {...props} className="mb-3 inline-block text-sm text-ink-soft hover:text-ink" />;
 }

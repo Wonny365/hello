@@ -139,3 +139,11 @@ export function csvCell(v: unknown): string {
   const s = v === null || v === undefined ? "" : String(v);
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
+
+/** 받침에 맞는 조사: withJosa("잎싹", "과", "와") → "잎싹과" */
+export function withJosa(word: string, batchim: string, noBatchim: string): string {
+  const last = word.trim().at(-1) ?? "";
+  const code = last.charCodeAt(0) - 0xac00;
+  if (code < 0 || code > 11171) return `${word}${batchim}(${noBatchim})`; // 한글이 아니면 둘 다 적는다
+  return word + (code % 28 ? batchim : noBatchim);
+}

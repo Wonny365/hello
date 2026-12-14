@@ -2,33 +2,46 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { studentLogin } from "@/app/actions/auth";
 import { ActionForm, SubmitButton } from "@/components/ActionForm";
-import { Field, input } from "@/components/ui";
+import { btn, input } from "@/components/ui";
 import { getViewer } from "@/lib/session";
+
+function Step({ n, label, hint, children }: { n: number; label: string; hint: string; children: React.ReactNode }) {
+  return (
+    <label className="grid grid-cols-[2.5rem_1fr] items-start gap-x-4">
+      <span className="mt-1 flex h-10 w-10 items-center justify-center rounded-full bg-pencil font-display text-xl text-white">{n}</span>
+      <span className="space-y-1.5">
+        <span className="block text-base font-bold">{label}</span>
+        {children}
+        <span className="block text-xs text-ink-soft">{hint}</span>
+      </span>
+    </label>
+  );
+}
 
 export default async function StudentLogin() {
   const v = await getViewer();
   if (v.role === "student") redirect("/talk");
   return (
-    <main className="flex min-h-screen items-center justify-center px-4">
-      <div className="w-full max-w-sm rounded-3xl bg-white p-8 shadow-lg">
-        <h1 className="text-center text-2xl font-black text-indigo-700">톡서실 입장</h1>
-        <p className="mb-6 mt-1 text-center text-sm text-slate-500">선생님께 받은 쪽지를 보고 입력하세요.</p>
-        <ActionForm action={studentLogin}>
-          <Field label="① 학급코드">
-            <input name="code" required autoComplete="off" autoCapitalize="characters" maxLength={6}
-              className={`${input} text-center text-xl font-bold uppercase tracking-[0.3em]`} placeholder="ABC123" />
-          </Field>
-          <Field label="② 닉네임">
-            <input name="nickname" required autoComplete="username" className={`${input} text-lg`} />
-          </Field>
-          <Field label="③ 비밀번호">
-            <input name="password" type="password" required inputMode="numeric" autoComplete="current-password" className={`${input} text-lg tracking-widest`} />
-          </Field>
-          <SubmitButton className="w-full rounded-xl bg-[#fee500] py-3 text-lg font-bold text-slate-900 hover:brightness-95 disabled:opacity-50">
-            들어가기
-          </SubmitButton>
-        </ActionForm>
-        <Link href="/" className="mt-4 block text-center text-xs text-slate-400 underline">처음으로</Link>
+    <main className="flex min-h-screen items-center justify-center px-6 py-10">
+      <div className="w-full max-w-md">
+        <Link href="/" className="font-display text-2xl text-pencil">톡서실</Link>
+        <h1 className="mt-6 font-display text-4xl">입장 쪽지를 보고 차례대로 써요</h1>
+        <div className="mt-8 rounded-3xl border border-line bg-white p-7">
+          <ActionForm action={studentLogin} className="space-y-6">
+            <Step n={1} label="학급코드" hint="영어와 숫자 6글자">
+              <input name="code" required autoComplete="off" autoCapitalize="characters" maxLength={6} autoFocus
+                className={`${input} text-center text-2xl font-bold uppercase tracking-[0.35em]`} placeholder="ABC123" />
+            </Step>
+            <Step n={2} label="닉네임" hint="쪽지에 적힌 그대로">
+              <input name="nickname" required autoComplete="username" className={`${input} text-lg`} />
+            </Step>
+            <Step n={3} label="비밀번호" hint="숫자 6자리">
+              <input name="password" type="password" required inputMode="numeric" autoComplete="current-password" className={`${input} text-lg tracking-[0.3em]`} />
+            </Step>
+            <SubmitButton className={`${btn.marker} w-full py-3.5 text-lg`}>톡서실 들어가기</SubmitButton>
+          </ActionForm>
+        </div>
+        <p className="mt-4 text-center text-sm text-ink-soft">쪽지를 잃어버렸다면 선생님께 새 비밀번호를 받아요.</p>
       </div>
     </main>
   );

@@ -69,5 +69,5 @@ export async function saveCard(_: ActionResult, fd: FormData): Promise<ActionRes
     pages: f("pages")?.slice(0, 200) ?? null,
     updated_at: new Date().toISOString(),
   });
-  return error ? { error: `저장하지 못했어요: ${error.message}` } : { ok: "저장했어요." };
+  return error ? { error: `저장하지 못했어요: ${error.message}` } : { ok: "카드를 저장했어요." };
 }

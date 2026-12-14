@@ -9,7 +9,8 @@ export function NavLink({ href, children, exact }: { href: string; children: Rea
   return (
     <Link
       href={href}
-      className={`rounded-lg px-3 py-1.5 text-sm font-medium ${active ? "bg-indigo-50 text-indigo-700" : "text-slate-600 hover:bg-slate-100"}`}
+      aria-current={active ? "page" : undefined}
+      className={`rounded-xl px-3.5 py-2 text-[15px] font-semibold transition-colors ${active ? "bg-pencil-tint text-pencil" : "text-ink-soft hover:bg-paper hover:text-ink"}`}
     >
       {children}
     </Link>

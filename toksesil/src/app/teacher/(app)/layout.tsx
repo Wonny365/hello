@@ -12,26 +12,31 @@ export default async function TeacherLayout({ children }: { children: React.Reac
   }
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/95 backdrop-blur print:hidden">
-        <div className="mx-auto flex max-w-7xl items-center gap-6 px-6 py-2.5">
-          <Link href="/teacher" className="text-lg font-black text-indigo-700">📚💬 톡서실 <span className="text-sm font-semibold text-slate-400">교사</span></Link>
-          <nav className="flex gap-1">
-            <NavLink href="/teacher" exact>학급 관리</NavLink>
+      <header className="sticky top-0 z-10 border-b border-line bg-white print:hidden">
+        <div className="mx-auto flex max-w-7xl items-center gap-8 px-8 py-2.5">
+          <Link href="/teacher" className="flex items-baseline gap-2">
+            <span className="font-display text-2xl text-pencil">톡서실</span>
+            <span className="text-sm font-semibold text-ink-soft">선생님</span>
+          </Link>
+          <nav className="flex gap-1" aria-label="교사 메뉴">
+            <NavLink href="/teacher" exact>준비하기</NavLink>
             <NavLink href="/teacher/students">학생·인물</NavLink>
             <NavLink href="/teacher/pairs">짝 배정</NavLink>
             <NavLink href="/teacher/monitor">
               대화 현황
-              {openReports > 0 && <span className="ml-1 rounded-full bg-red-500 px-1.5 text-xs font-bold text-white">{openReports}</span>}
+              {openReports > 0 && (
+                <span className="ml-1.5 rounded-full bg-alert px-1.5 py-px text-xs font-bold text-white" aria-label={`알림 ${openReports}개`}>{openReports}</span>
+              )}
             </NavLink>
-            <NavLink href="/teacher/settings">단계·시간 설정</NavLink>
+            <NavLink href="/teacher/settings">톡 시간 설정</NavLink>
           </nav>
-          <form action={signOut} className="ml-auto flex items-center gap-2 text-xs text-slate-500">
+          <form action={signOut} className="ml-auto flex items-center gap-3 text-sm text-ink-soft">
             <span>{email}</span>
-            <button className="rounded-md px-2 py-1 hover:bg-slate-100">로그아웃</button>
+            <button className="rounded-lg px-3 py-1.5 hover:bg-paper hover:text-ink">로그아웃</button>
           </form>
         </div>
       </header>
-      <main className="mx-auto max-w-7xl px-6 py-6">{children}</main>
+      <main className="mx-auto max-w-7xl px-8 py-8">{children}</main>
     </div>
   );
 }

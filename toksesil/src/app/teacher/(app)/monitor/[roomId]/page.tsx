@@ -29,14 +29,14 @@ export default async function RoomView({ params }: { params: Promise<{ roomId: s
       <BackLink href="/teacher/monitor">← 대화 현황</BackLink>
       <div className="mb-2 flex items-center gap-4 text-sm">
         {people.map((p, i) => (
-          <div key={p.id} className={`rounded-lg px-3 py-1.5 ${i === 0 ? "bg-white" : "bg-[#fee500]"}`}>
-            <b>{p.name}</b> <span className="text-slate-500">{p.sub}</span>
-            {p.intro && <span className="text-slate-500"> — {p.intro}</span>}
+          <div key={p.id} className={`rounded-lg px-3 py-1.5 ${i === 0 ? "bg-white" : "bg-marker"}`}>
+            <b>{p.name}</b> <span className="text-ink-soft">{p.sub}</span>
+            {p.intro && <span className="text-ink-soft"> — {p.intro}</span>}
           </div>
         ))}
-        <span className="ml-auto text-xs text-slate-400">열람 전용 · 새 톡은 실시간으로 보여요</span>
+        <span className="ml-auto text-xs text-ink-faint">열람 전용 · 새 톡은 실시간으로 보여요</span>
       </div>
-      <div className="min-h-0 flex-1 overflow-hidden rounded-xl border border-slate-200">
+      <div className="min-h-0 flex-1 overflow-hidden rounded-xl border border-line">
         <ChatRoom
           supabase={{ url: env.url, key: env.key }}
           roomId={roomId}

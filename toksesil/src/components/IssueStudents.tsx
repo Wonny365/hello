@@ -27,15 +27,15 @@ export function IssueStudents({ classCode }: { classCode: string }) {
           startTransition(() => action(fd));
         }}
       >
-        <textarea ref={ref} name="nicknames" rows={8} className={`${input} font-mono`}
-          placeholder={"한 줄에 한 명씩 닉네임을 적으세요.\n실명은 적지 마세요.\n예)\n별01\n별02"} />
+        <textarea ref={ref} name="nicknames" rows={8} className={`${input} leading-relaxed`}
+          placeholder={"예)\n별01\n별02\n별03"} />
         <div className="flex gap-2">
           <button type="button" onClick={fillNumbers} className={btn.secondary}>번호로 채우기</button>
           <button type="submit" disabled={pending} className={btn.primary}>{pending ? "만드는 중…" : "계정 만들기"}</button>
         </div>
       </form>
-      {state?.error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 print:hidden">{state.error}</p>}
-      {state?.ok && <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800 print:hidden">{state.ok}</p>}
+      {state?.error && <p role="alert" className="rounded-lg bg-alert-tint px-3 py-2 text-sm text-alert print:hidden">{state.error}</p>}
+      {state?.ok && <p className="rounded-lg bg-mint-tint px-3 py-2 text-sm text-mint print:hidden">{state.ok}</p>}
       {state?.credentials && state.credentials.length > 0 && <Slips classCode={classCode} credentials={state.credentials} />}
     </div>
   );
@@ -47,8 +47,8 @@ export function Slips({ classCode, credentials }: { classCode: string; credentia
       <button onClick={() => window.print()} className={`${btn.primary} mb-3 print:hidden`}>🖨️ 로그인 쪽지 인쇄</button>
       <div className="grid grid-cols-3 gap-2 print:grid-cols-3">
         {credentials.map((c) => (
-          <div key={c.nickname} className="break-inside-avoid rounded-lg border-2 border-dashed border-slate-300 bg-white p-3 text-sm">
-            <p className="mb-1 font-bold text-indigo-700">톡서실 입장 쪽지</p>
+          <div key={c.nickname} className="break-inside-avoid rounded-lg border-2 border-dashed border-line bg-white p-3 text-sm">
+            <p className="mb-1 font-bold text-pencil">톡서실 입장 쪽지</p>
             <p>학급코드 <b className="font-mono text-base">{classCode}</b></p>
             <p>닉네임 <b className="text-base">{c.nickname}</b></p>
             <p>비밀번호 <b className="font-mono text-base">{c.password}</b></p>

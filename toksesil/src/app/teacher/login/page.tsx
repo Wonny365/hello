@@ -9,20 +9,22 @@ export default async function TeacherLogin() {
   const v = await getViewer();
   if (v.role === "teacher") redirect("/teacher");
   return (
-    <main className="flex min-h-screen items-center justify-center px-4">
-      <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-        <h1 className="mb-6 text-xl font-bold">선생님 로그인</h1>
-        <ActionForm action={teacherLogin}>
-          <Field label="이메일">
-            <input name="email" type="email" required autoComplete="email" className={input} />
-          </Field>
-          <Field label="비밀번호">
-            <input name="password" type="password" required autoComplete="current-password" className={input} />
-          </Field>
-          <SubmitButton className={`${btn.primary} w-full`}>로그인</SubmitButton>
-        </ActionForm>
-        <p className="mt-4 text-xs text-slate-500">교사 계정은 관리 담당 선생님이 Supabase에서 만들어 드려요.</p>
-        <Link href="/" className="mt-2 block text-xs text-slate-400 underline">처음으로</Link>
+    <main className="flex min-h-screen items-center justify-center px-6">
+      <div className="w-full max-w-sm">
+        <Link href="/" className="font-display text-2xl text-pencil">톡서실</Link>
+        <h1 className="mt-6 font-display text-4xl">선생님 로그인</h1>
+        <div className="mt-8 rounded-3xl border border-line bg-white p-7">
+          <ActionForm action={teacherLogin}>
+            <Field label="이메일">
+              <input name="email" type="email" required autoComplete="email" autoFocus className={input} />
+            </Field>
+            <Field label="비밀번호">
+              <input name="password" type="password" required autoComplete="current-password" className={input} />
+            </Field>
+            <SubmitButton className={`${btn.primary} w-full py-3`}>로그인</SubmitButton>
+          </ActionForm>
+        </div>
+        <p className="mt-4 text-sm text-ink-soft">계정이 없다면 관리 담당 선생님께 Supabase에서 교사 계정을 만들어 달라고 해 주세요.</p>
       </div>
     </main>
   );

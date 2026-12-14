@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { autoPair, csvCell, pairStatus, parseNicknames, sendBlockReason, tempPassword, weekdaysBetween, type ExchangeSettings } from "./rules";
+import { autoPair, csvCell, withJosa, pairStatus, parseNicknames, sendBlockReason, tempPassword, weekdaysBetween, type ExchangeSettings } from "./rules";
 
 const base: ExchangeSettings = {
   send_start: "08:00:00",
@@ -88,5 +88,14 @@ describe("기타", () => {
   it("CSV 칸", () => {
     expect(csvCell('그가 "안녕" 했다, 그리고')).toBe('"그가 ""안녕"" 했다, 그리고"');
     expect(csvCell(null)).toBe("");
+  });
+});
+
+describe("조사", () => {
+  it("받침에 따라 고른다", () => {
+    expect(withJosa("잎싹", "과", "와")).toBe("잎싹과");
+    expect(withJosa("제제", "과", "와")).toBe("제제와");
+    expect(withJosa("6학년 3반", "과", "와")).toBe("6학년 3반과");
+    expect(withJosa("Tom", "과", "와")).toBe("Tom과(와)");
   });
 });

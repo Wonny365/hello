@@ -1,15 +1,16 @@
 import { PairBoard } from "@/components/PairBoard";
-import { Empty, PageTitle } from "@/components/ui";
+import Link from "next/link";
+import { Empty, PageTitle, btn } from "@/components/ui";
 import { loadExchange } from "@/lib/exchange";
 import { requireTeacher } from "@/lib/session";
 
 export default async function PairsPage() {
   const { sb, myClass } = await requireTeacher();
-  if (!myClass?.exchange_id) return <Empty>학급 관리에서 짝 학급과 먼저 연결해 주세요.</Empty>;
+  if (!myClass?.exchange_id) return <Empty action={<Link href="/teacher" className={btn.primary}>준비하기로 가기</Link>}>짝 학급과 먼저 연결해요.</Empty>;
   const { mine, partner, students, rooms } = await loadExchange(sb, myClass.id);
   return (
     <div>
-      <PageTitle>짝 배정</PageTitle>
+      <PageTitle hint="왼쪽 우리 반 학생을 누른 뒤 오른쪽 학생을 누르면 짝이 돼요. 끌어다 놓아도 돼요.">짝 배정</PageTitle>
       <PairBoard
         leftName={`${mine?.name ?? "내 학급"} (내 학급)`}
         rightName={partner?.name ?? "짝 학급"}

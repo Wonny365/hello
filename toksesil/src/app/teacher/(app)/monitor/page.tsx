@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { resolveReport } from "@/app/actions/teacher";
 import { ActionForm } from "@/components/ActionForm";
-import { Badge, Card, Empty, PageTitle, btn } from "@/components/ui";
+import { Badge, Card, Empty, PageTitle, SectionTitle, btn } from "@/components/ui";
 import { loadExchange } from "@/lib/exchange";
 import { FILTER_MESSAGES, type FilterCategory } from "@/lib/filter";
 import { pairStatus, type PairStatus } from "@/lib/rules";
@@ -20,7 +20,7 @@ const when = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "
 
 export default async function MonitorPage() {
   const { sb, myClass } = await requireTeacher();
-  if (!myClass?.exchange_id) return <Empty>학급 관리에서 짝 학급과 먼저 연결해 주세요.</Empty>;
+  if (!myClass?.exchange_id) return <Empty action={<Link href="/teacher" className={btn.primary}>준비하기로 가기</Link>}>짝 학급과 먼저 연결해요.</Empty>;
   const [{ mine, partner, studentMap, rooms }, { data: reports }, { data: filters }] = await Promise.all([
     loadExchange(sb, myClass.id),
     sb.from("reports").select("id, note, created_at, reporter_id, message_id, messages(room_id, body, sender_id)").is("resolved_at", null).order("created_at"),
@@ -44,19 +44,19 @@ export default async function MonitorPage() {
 
   return (
     <div className="space-y-6">
-      <PageTitle action={<a href="/teacher/export" className={btn.secondary}>⬇️ 대화 CSV 내보내기</a>}>대화 현황</PageTitle>
+      <PageTitle hint="멈춘 짝이 맨 위에 와요. 이름이 파란 굵은 글씨인 학생이 답할 차례예요." action={<a href="/teacher/export" className={btn.secondary}>대화 CSV 내려받기</a>}>대화 현황</PageTitle>
 
       {reports && reports.length > 0 && (
-        <Card className="border-red-200 bg-red-50/40">
-          <h2 className="mb-2 font-bold text-red-700">🚨 학생이 알린 톡 {reports.length}개</h2>
+        <Card className="border-alert/40">
+          <SectionTitle aside="확인한 뒤 ‘확인함’을 누르면 목록에서 빠져요.">학생이 알린 톡 {reports.length}개</SectionTitle>
           <ul className="space-y-2">
             {reports.map((r) => {
               const m = r.messages as unknown as { room_id: string; body: string; sender_id: string } | null;
               return (
-                <li key={r.id} className="flex items-start gap-3 rounded-lg bg-white p-3 text-sm">
+                <li key={r.id} className="flex items-start gap-3 rounded-xl bg-alert-tint/50 p-3 text-sm">
                   <div className="flex-1">
-                    <p><b>{name(r.reporter_id)}</b>이(가) 알림 · {when.format(new Date(r.created_at))}{r.note && <> · &ldquo;{r.note}&rdquo;</>}</p>
-                    <p className="mt-1 rounded bg-slate-100 px-2 py-1">{m ? <><b>{name(m.sender_id)}</b>: {m.body}</> : "(지워진 톡)"}</p>
+                    <p><b>{name(r.reporter_id)}</b> 학생이 알림 · {when.format(new Date(r.created_at))}{r.note && <> · &ldquo;{r.note}&rdquo;</>}</p>
+                    <p className="mt-1.5 rounded-lg bg-white px-3 py-1.5">{m ? <><b>{name(m.sender_id)}</b>: {m.body}</> : "(지워진 톡)"}</p>
                   </div>
                   {m && <Link href={`/teacher/monitor/${m.room_id}`} className={btn.secondary}>대화 보기</Link>}
                   <ActionForm action={resolveReport.bind(null, r.id)} className="">
@@ -69,19 +69,20 @@ export default async function MonitorPage() {
         </Card>
       )}
 
-      <div className="grid grid-cols-5 gap-3">
-        {[["전체 짝", rows.length], ["주고받은 톡", total], ["멈춤", counts.stalled ?? 0], ["답 기다림", counts.waiting ?? 0], ["시작 전", counts.new ?? 0]].map(([k, v]) => (
-          <Card key={k}><p className="text-xs text-slate-500">{k}</p><p className="text-2xl font-bold">{v}</p></Card>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="mr-2 text-sm text-ink-soft">짝 {rows.length}쌍이 톡 {total}개를 주고받았어요.</span>
+        {(["stalled", "waiting", "new", "ok"] as PairStatus[]).map((k) => (
+          <Badge key={k} tone={STATUS[k].tone}>{STATUS[k].label} {counts[k] ?? 0}</Badge>
         ))}
       </div>
 
       <Card>
-        <p className="mb-2 text-xs text-slate-500">멈춤 = 마지막 톡 뒤로 평일 2일 넘게 아무도 보내지 않음 · 답 기다림 = 평일 1일 넘게 답이 없음. 순위나 점수는 학생에게 보이지 않아요.</p>
-        {rows.length === 0 ? <Empty>짝 배정에서 짝을 지어 주세요.</Empty> : (
+        <p className="mb-3 text-xs text-ink-soft">멈춤: 평일 2일 넘게 톡이 없어요. 답 기다림: 평일 1일 넘게 답이 없어요. 이 현황은 학생에게 보이지 않아요.</p>
+        {rows.length === 0 ? <Empty action={<Link href="/teacher/pairs" className={btn.primary}>짝 짓기</Link>}>아직 짝이 없어요.</Empty> : (
           <table className="w-full text-sm">
-            <thead className="border-b border-slate-200 text-left text-xs text-slate-500">
+            <thead className="border-b border-line text-left text-xs text-ink-soft">
               <tr>
-                <th className="py-2">상태</th>
+                <th className="py-2.5">상태</th>
                 <th>{mine?.name ?? "내 학급"}</th>
                 <th>{partner?.name ?? "짝 학급"}</th>
                 <th className="text-right">톡 수 (왼/오)</th>
@@ -96,23 +97,23 @@ export default async function MonitorPage() {
                 const waitingFor = r.stat?.last_sender ? (r.stat.last_sender === r.a ? r.b : r.a) : null;
                 const filt = [...(filterBy.get(r.a) ?? []), ...(filterBy.get(r.b) ?? [])];
                 return (
-                  <tr key={r.id} className={`border-b border-slate-100 ${r.status === "stalled" ? "bg-red-50/50" : ""}`}>
-                    <td className="py-2"><Badge tone={st.tone}>{st.label}</Badge></td>
-                    <td className={waitingFor === r.a && r.status !== "ok" ? "font-bold text-amber-700" : ""}>{name(r.a)}</td>
-                    <td className={waitingFor === r.b && r.status !== "ok" ? "font-bold text-amber-700" : ""}>{name(r.b)}</td>
-                    <td className="text-right tabular-nums">{r.stat?.total ?? 0} <span className="text-xs text-slate-400">({r.stat?.per_sender[r.a] ?? 0}/{r.stat?.per_sender[r.b] ?? 0})</span></td>
-                    <td className="pl-4 text-slate-600">{r.stat ? when.format(new Date(r.stat.last_at)) : "-"}</td>
-                    <td className="text-xs text-slate-500" title={filt.map((f) => FILTER_MESSAGES[f.category]).join("\n")}>
+                  <tr key={r.id} className={`border-b border-line ${r.status === "stalled" ? "bg-alert-tint/50" : ""}`}>
+                    <td className="py-3"><Badge tone={st.tone}>{st.label}</Badge></td>
+                    <td className={waitingFor === r.a && r.status !== "ok" ? "font-bold text-pencil" : ""}>{name(r.a)}</td>
+                    <td className={waitingFor === r.b && r.status !== "ok" ? "font-bold text-pencil" : ""}>{name(r.b)}</td>
+                    <td className="text-right tabular-nums">{r.stat?.total ?? 0} <span className="text-xs text-ink-faint">({r.stat?.per_sender[r.a] ?? 0}/{r.stat?.per_sender[r.b] ?? 0})</span></td>
+                    <td className="pl-4 text-ink-soft">{r.stat ? when.format(new Date(r.stat.last_at)) : "-"}</td>
+                    <td className="text-xs text-ink-soft" title={filt.map((f) => FILTER_MESSAGES[f.category]).join("\n")}>
                       {filt.map((f) => `${CATEGORY_LABEL[f.category] ?? f.category} ${f.n}`).join(", ") || "-"}
                     </td>
-                    <td className="text-right"><Link href={`/teacher/monitor/${r.id}`} className="text-indigo-600 hover:underline">열람</Link></td>
+                    <td className="text-right"><Link href={`/teacher/monitor/${r.id}`} className="font-semibold text-pencil hover:underline">대화 보기</Link></td>
                   </tr>
                 );
               })}
             </tbody>
           </table>
         )}
-        <p className="mt-2 text-xs text-slate-400">굵은 주황 글씨 = 답할 차례인 학생</p>
+        
       </Card>
     </div>
   );
